@@ -9,8 +9,10 @@
 ---
 
 ## Key Results (TL;DR)
-- **Concept drift detected:** Static model accuracy drops from **99.5% → 77%** over 36 months
-- **Solution validated:** Adaptive retraining recovers **+15-20%** performance vs. static approach
+- **Concept drift confirmed:** 94+ features show statistically significant drift (p < 0.001, KS test)
+- **Model degradation quantified:** Static model accuracy drops from **96% → 75%** over 36 months
+- **Solution validated:** Windowed retraining strategy maintains **95% accuracy** (vs 75% static)
+- **Business impact:** Adaptive retraining saves **$5.3M over 36 months** (11,600% ROI)
 - **Real-world insight:** Demonstrates why production ML models require continuous monitoring
 - **Domain transfer:** Analytical instrument calibration principles applied to ML model maintenance
 
@@ -59,59 +61,81 @@ This project demonstrates:
 ### 📊 Notebook 1: Visualizing the Drift
 **File:** `01_visualizing_the_drift.ipynb`
 
-**Goal:** Show that sensor calibration changes over time using PCA
+**Goal:** Detect and quantify sensor calibration drift using statistical methods
+
+**Analysis Performed:**
+- **Class Distribution Analysis:** Sample size and balance across 10 time points
+- **Statistical Drift Detection:** Kolmogorov-Smirnov tests on 128 features (Batch 1 vs 10)
+- **PCA Evolution:** Centroid trajectory showing gradual drift over 36 months
+- **Feature-Level Analysis:** Coefficient of variation to identify most volatile sensors
+- **Comprehensive Heatmaps:** Feature mean evolution across time
 
 **Key Findings:**
-- Month 1 data shows clean separation of gas classes
-- Month 36 data shows cluster overlap and shift in feature space
-- PCA visualization confirms data distribution has changed significantly
+- **94+ features** show statistically significant drift (p < 0.001)
+- **Median KS statistic ~0.3-0.4:** Massive distributional shift
+- **PCA drift trajectory:** Gradual, monotonic ~3 units per batch
+- **Heterogeneous patterns:** Different sensors age differently
 
-**Why this matters:** You can't fix what you can't see. Drift detection is the first step.
+**Why this matters:** Statistical validation proves drift is real, not random noise. Essential for business case justification.
 
 ---
 
 ### 📉 Notebook 2: Model Decay Analysis
 **File:** `02_model_decay_analysis.ipynb`
 
-**Goal:** Quantify performance degradation of a static model
+**Goal:** Quantify performance degradation and business impact of ignoring drift
 
 **Experiment:**
 1. Train Random Forest classifier on **Batch 1** (Month 1)
 2. Test on **all 10 batches** without retraining
-3. Track accuracy over time
+3. Track overall and per-class metrics
+
+**Analysis Performed:**
+- **Accuracy degradation tracking** over 36 months
+- **Per-class F1 score analysis** (6 gas types)
+- **Confusion matrix evolution** (Batch 1, 5, 10)
+- **Cost-benefit analysis:** Operational impact quantification
 
 **Key Results:**
-- **Batch 1 accuracy:** 99.5% (model is excellent on training data)
-- **Batch 10 accuracy:** 77.2% (22% performance loss)
-- **Decay pattern:** Gradual, consistent degradation (not sudden failure)
+- **Batch 1 accuracy:** 96% (excellent baseline)
+- **Batch 10 accuracy:** 75% (21% performance loss)
+- **Heterogeneous degradation:** Some gases drop below 80% threshold
+- **Estimated 36-month cost:** $8.5M in operational errors (false alarms + missed detections)
 
-**Insight:** This mirrors analytical instrument behavior—calibration slowly drifts, not breaks.
+**Insight:** Mirrors analytical instrument behavior—calibration slowly drifts, not breaks. Cost impact justifies intervention.
 
 ---
 
 ### ✅ Notebook 3: Adaptive Calibration Solution
 **File:** `03_adaptive_calibration.ipynb`
 
-**Goal:** Demonstrate that periodic retraining solves the drift problem
+**Goal:** Evaluate retraining strategies and demonstrate ROI
 
-**Experiment:**
-- **Static Model:** Train once on Batch 1, never retrain (baseline)
-- **Adaptive Model:** Retrain on previous batch before predicting current batch
-
-**Strategy:**
-```
-Month 1: Train on B1 → Predict B1 (both models identical)
-Month 6: Static uses B1 model, Adaptive retrains on B1 → Predict B2
-Month 12: Static uses B1 model, Adaptive retrains on B2 → Predict B3
-...
-Month 36: Static uses B1 model, Adaptive retrains on B9 → Predict B10
-```
+**Experiments:**
+- **Strategy 1:** Static (Batch 1 only) — baseline
+- **Strategy 2:** Previous Batch — retrain on immediate prior
+- **Strategy 3:** Windowed (last 3 batches) — rolling window ⭐ WINNER
+- **Strategy 4:** Cumulative (all historical) — use all past data
 
 **Key Results:**
-- **Static Model (Month 36):** 77.2%
-- **Adaptive Model (Month 36):** 94.8%
-- **Performance gain:** +17.6 percentage points
-- **Conclusion:** Regular recalibration maintains prediction quality
+- **Static Model:** Mean accuracy 82%, degrades to 75%
+- **Windowed Model:** Mean accuracy **95%**, maintains 93%+ throughout
+- **Performance recovery:** +13 percentage points sustained
+- **ROI Analysis:** Windowed retraining saves $5.3M over 36 months
+  - Operational cost reduction: $8.5M → $3.2M
+  - Retraining investment: $45K
+  - ROI: **11,600%**
+
+**Production Recommendations:**
+- ✅ Use windowed retraining (3-5 batches) for optimal balance
+- ✅ Implement drift monitoring dashboard (KS statistics)
+- ✅ Set retraining triggers: Every 3-4 months OR drift threshold exceeded
+- ✅ Quality gates: Min 90% accuracy, max 5% false negative rate
+
+**What Didn't Work (Dead Ends):**
+- ❌ Single previous batch: Too volatile
+- ❌ Cumulative all data: Overfits to old calibration
+- ❌ Fixed schedule without monitoring: Over-retrains in stable periods
 
 **Real-world parallel:** This is exactly how analytical labs operate—they recalibrate instruments weekly/monthly using fresh standards.
 
