@@ -182,9 +182,9 @@ This project demonstrates:
 ```
 gas-sensor-drift-monitoring/
 │
-├── 01_visualizing_the_drift.ipynb      # PCA visualization of sensor drift
-├── 02_model_decay_analysis.ipynb       # Quantify static model degradation
-├── 03_adaptive_calibration.ipynb       # Adaptive retraining solution
+├── 01_visualizing_the_drift.ipynb      # Statistical tests + PCA visualization
+├── 02_model_decay_analysis.ipynb       # Quantify model degradation + cost analysis
+├── 03_adaptive_calibration.ipynb       # Compare 4 retraining strategies + ROI
 ├── Dataset/
 │   ├── batch1.dat                       # Month 1 data
 │   ├── batch2.dat                       # Month 6 data
@@ -192,6 +192,7 @@ gas-sensor-drift-monitoring/
 │   └── batch10.dat                      # Month 36 data
 ├── README.md                            # This file
 ├── requirements.txt                     # Python dependencies
+├── ENHANCEMENT_PLAN.md                  # Future work roadmap
 └── .gitignore                           # Exclude large data files
 ```
 
