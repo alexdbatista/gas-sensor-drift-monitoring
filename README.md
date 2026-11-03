@@ -1,3 +1,5 @@
+> **Archived.** A copy of this project is kept in [data-science-portfolio/archive/gas-sensor-drift-monitoring](https://github.com/alexdbatista/data-science-portfolio/tree/main/archive/gas-sensor-drift-monitoring). Current work: [data-science-portfolio](https://github.com/alexdbatista/data-science-portfolio).
+
 # Gas Sensor Drift Monitoring — Concept Drift Detection & Adaptive ML
 
 **Demonstrating the real-world challenge of sensor calibration decay and adaptive retraining strategies**
